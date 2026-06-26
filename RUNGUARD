@@ -1,0 +1,194 @@
+import React, { useState } from 'react';
+import { 
+  Map as MapIcon, MessageCircle, ShoppingBag, User, Navigation, 
+  AlertTriangle, Shield, ThumbsUp, ThumbsDown, Trophy, Clock, Lock, Zap, MapPin
+} from 'lucide-react';
+
+// MOCK DATA
+const MOCK_HAZARDS = [
+  { id: 1, type: 'Stray Dogs', icon: AlertTriangle, x: 80, y: 120, severity: 'high' },
+  { id: 2, type: 'Poor Lighting', icon: AlertTriangle, x: 250, y: 350, severity: 'medium' },
+  { id: 3, type: 'Construction', icon: AlertTriangle, x: 300, y: 150, severity: 'low' }
+];
+
+const MOCK_ROUTES = [
+  { 
+    id: 1, 
+    name: 'Vake Park Loop', 
+    location: 'Vake District',
+    safetyScore: 98, 
+    distance: '3.2 km', 
+    image: 'bg-emerald-900',
+    comments: [
+      { user: 'Ana', text: 'Very safe, lights are great!', type: 'pos', time: '2h ago' },
+      { user: 'Giorgi', text: 'Construction near the entrance', type: 'neg', time: '5h ago' }
+    ]
+  },
+  { 
+    id: 2, 
+    name: 'Riverside Sprint', 
+    location: 'Old Tbilisi',
+    safetyScore: 92, 
+    distance: '5.1 km', 
+    image: 'bg-blue-900',
+    comments: [
+      { user: 'Maria', text: 'Beautiful path but watch for the stray dogs near the bridge.', type: 'neg', time: '1d ago' },
+      { user: 'Dato', text: 'My favorite spot for morning jogs!', type: 'pos', time: '2d ago' }
+    ]
+  }
+];
+
+export default function App() {
+  const [screen, setScreen] = useState('home');
+  const [points, setPoints] = useState(750);
+
+  const MapView = () => (
+    <div className="flex-1 bg-gray-950 relative overflow-hidden flex flex-col h-full">
+      <div className="p-4 z-20">
+        <h2 className="text-white font-bold text-xl">Active Route</h2>
+        <p className="text-lime-400 text-sm flex items-center gap-1"><MapPin size={14}/> Vake Park Loop</p>
+      </div>
+
+      <div className="flex-1 relative w-full h-full p-4 overflow-hidden">
+        <svg className="w-full h-full" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice">
+          {/* Street Grid - Simple City Blocks */}
+          <rect x="0" y="0" width="400" height="600" fill="#0f0f0f" stroke="#1f1f1f" strokeWidth="2" />
+          
+          {/* Horizontal Streets */}
+          <rect x="0" y="100" width="400" height="40" fill="#1a1a1a" />
+          <rect x="0" y="300" width="400" height="40" fill="#1a1a1a" />
+          <rect x="0" y="500" width="400" height="40" fill="#1a1a1a" />
+          
+          {/* Vertical Streets */}
+          <rect x="80" y="0" width="40" height="600" fill="#1a1a1a" />
+          <rect x="280" y="0" width="40" height="600" fill="#1a1a1a" />
+
+          {/* Active Route Path */}
+          <path d="M100 120 L100 320 L300 320 L300 120" stroke="#bef264" strokeWidth="8" fill="none" strokeLinecap="round" strokeDasharray="12 6" className="animate-pulse" />
+          
+          {/* Hazards */}
+          {MOCK_HAZARDS.map(h => (
+            <g key={h.id} transform={`translate(${h.x}, ${h.y})`}>
+              <circle r="18" fill="black" stroke={h.severity === 'high' ? '#ef4444' : '#eab308'} strokeWidth="3" />
+              <h.icon size={20} x="-10" y="-10" color={h.severity === 'high' ? '#ef4444' : '#eab308'} />
+            </g>
+          ))}
+          
+          {/* User Marker */}
+          <circle cx="100" cy="120" r="12" fill="#bef264" className="animate-ping" />
+          <circle cx="100" cy="120" r="8" fill="#bef264" stroke="white" strokeWidth="3" />
+        </svg>
+      </div>
+
+      <div className="absolute bottom-28 left-0 right-0 px-6 z-30">
+        <button className="w-full bg-lime-400 text-black font-black py-4 rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-lime-900/50">
+          <Navigation size={20} /> Start Tracking
+        </button>
+      </div>
+    </div>
+  );
+
+  const CommunityScreen = () => (
+    <div className="flex-1 bg-black p-6 pt-12 overflow-y-auto pb-32">
+      <h1 className="text-3xl font-black text-white mb-6">Explore Routes</h1>
+      {MOCK_ROUTES.map(route => (
+        <div key={route.id} className="bg-gray-900 rounded-3xl p-5 mb-8 border border-gray-800 shadow-xl">
+          <div className={`h-48 ${route.image} rounded-2xl mb-4 relative flex items-end p-4 bg-opacity-30 border border-white/10`}>
+             <div className="flex items-center gap-2 bg-black/60 px-3 py-1 rounded-full backdrop-blur-md text-white text-xs font-bold border border-white/10">
+               <MapPin size={12}/> {route.location}
+             </div>
+          </div>
+          <div className="flex justify-between items-center mb-4">
+            <h2 className="text-white font-bold text-xl">{route.name}</h2>
+            <div className="text-lime-400 bg-lime-400/10 px-3 py-1 rounded-full text-xs font-bold flex items-center gap-1">
+              <Shield size={12} /> {route.safetyScore}% Safe
+            </div>
+          </div>
+          <div className="space-y-4">
+            {route.comments.map((c, i) => (
+              <div key={i} className="flex gap-3 text-sm">
+                <div className={`w-8 h-8 rounded-full flex items-center justify-center ${c.type === 'pos' ? 'bg-lime-900' : 'bg-red-900'}`}>
+                  {c.type === 'pos' ? <ThumbsUp size={14} className="text-lime-400"/> : <ThumbsDown size={14} className="text-red-400"/>}
+                </div>
+                <div className="flex-1 bg-gray-950 p-3 rounded-xl border border-gray-800">
+                    <div className="flex justify-between mb-1">
+                        <span className="text-white font-bold text-xs">{c.user}</span>
+                        <span className="text-gray-600 text-[10px]">{c.time}</span>
+                    </div>
+                    <p className="text-gray-300 text-xs">{c.text}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+
+  const ShopScreen = () => (
+    <div className="flex-1 bg-black p-6 pt-12 overflow-y-auto pb-32">
+      <div className="bg-gradient-to-br from-lime-900 to-black p-6 rounded-3xl mb-8 border border-lime-500/20">
+        <div className="text-lime-400 text-xs font-bold uppercase tracking-widest">Available Balance</div>
+        <div className="text-5xl font-black text-white mt-1">{points} pts</div>
+      </div>
+      <h2 className="text-white font-bold text-lg mb-4">Redeem Rewards</h2>
+      <div className="space-y-3 mb-8">
+        {[ {title: 'Coffee at Vake Hub', cost: 300}, {title: 'Runner Hub 10% Off', cost: 500} ].map((item, i) => (
+          <div key={i} className="bg-gray-900 p-4 rounded-2xl flex justify-between items-center border border-gray-800">
+            <div><div className="text-white font-bold">{item.title}</div><div className="text-gray-500 text-xs">{item.cost} points</div></div>
+            <button className="bg-lime-400 text-black font-bold py-2 px-4 rounded-xl text-sm">Claim</button>
+          </div>
+        ))}
+      </div>
+      <h2 className="text-gray-500 font-bold mb-4 flex items-center gap-2"><Lock size={16}/> Locked Rewards</h2>
+      <div className="space-y-3 opacity-60">
+        {[ {title: 'RunGuard Performance Shirt', cost: 1500}, {title: 'Premium Membership', cost: 2500} ].map((item, i) => (
+          <div key={i} className="bg-gray-900 p-4 rounded-2xl flex justify-between items-center border border-dashed border-gray-700">
+            <div><div className="text-white font-bold">{item.title}</div><div className="text-gray-500 text-xs">Need {item.cost - points} more pts</div></div>
+            <Lock size={16} className="text-gray-500" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+
+  const ProfileScreen = () => (
+    <div className="flex-1 bg-black p-6 pt-12 overflow-y-auto pb-32">
+      <div className="flex items-center gap-4 mb-8">
+        <div className="w-20 h-20 bg-lime-400 rounded-full flex items-center justify-center text-black font-black text-3xl">RG</div>
+        <div>
+          <h1 className="text-2xl font-bold text-white">Safety Champion</h1>
+          <p className="text-lime-400 flex items-center gap-1 text-sm font-bold"><Zap size={14}/> Level 5 Explorer</p>
+        </div>
+      </div>
+      
+      <div className="grid grid-cols-2 gap-4 mb-8">
+        <div className="bg-gray-900 p-4 rounded-2xl text-center border border-gray-800"><Trophy className="mx-auto mb-2 text-yellow-400"/><div className="text-2xl font-bold text-white">12</div><div className="text-gray-500 text-[10px] uppercase">Badges</div></div>
+        <div className="bg-gray-900 p-4 rounded-2xl text-center border border-gray-800"><Clock className="mx-auto mb-2 text-lime-400"/><div className="text-2xl font-bold text-white">45h</div><div className="text-gray-500 text-[10px] uppercase">Run Time</div></div>
+      </div>
+
+      <div className="space-y-6">
+        <div><h2 className="text-white font-bold mb-3">Favorite Routes</h2><div className="bg-gray-900 p-4 rounded-2xl text-white text-sm border border-gray-800">Vake Park Loop</div></div>
+        <div><h2 className="text-white font-bold mb-3">Personal Records</h2><div className="bg-gray-900 p-4 rounded-2xl text-white text-sm border border-gray-800">5k: 24:12 mins</div></div>
+      </div>
+    </div>
+  );
+
+  return (
+    <div className="min-h-screen bg-black flex items-center justify-center p-4 font-sans selection:bg-lime-400 selection:text-black">
+      <div className="w-full max-w-md h-[850px] bg-black rounded-[40px] overflow-hidden relative flex flex-col border-[8px] border-gray-900 shadow-2xl">
+        {screen === 'home' && <MapView />}
+        {screen === 'community' && <CommunityScreen />}
+        {screen === 'shop' && <ShopScreen />}
+        {screen === 'profile' && <ProfileScreen />}
+
+        <div className="absolute bottom-0 w-full bg-black/90 backdrop-blur-lg border-t border-gray-900 p-6 flex justify-around items-center z-50">
+          <button onClick={() => setScreen('home')} className={screen === 'home' ? 'text-lime-400' : 'text-gray-600'}><MapIcon size={24}/></button>
+          <button onClick={() => setScreen('community')} className={screen === 'community' ? 'text-lime-400' : 'text-gray-600'}><MessageCircle size={24}/></button>
+          <button onClick={() => setScreen('shop')} className={screen === 'shop' ? 'text-lime-400' : 'text-gray-600'}><ShoppingBag size={24}/></button>
+          <button onClick={() => setScreen('profile')} className={screen === 'profile' ? 'text-lime-400' : 'text-gray-600'}><User size={24}/></button>
+        </div>
+      </div>
+    </div>
+  );
+}
